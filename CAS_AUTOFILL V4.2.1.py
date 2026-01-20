@@ -136,18 +136,27 @@ def generate_activity_record_deepseek(
         f"- Date: {date_ymd}\n"
         f"- Activity theme: {theme}\n"
         f"- Hours: C={c_hours}, A={a_hours}, S={s_hours}\n\n"
-        f"Requirements:\n"
+        f"Hard output rules (MUST follow):\n"
+        f"- Output ONLY the final record text.\n"
+        f"- Do NOT add a title, labels (e.g., 'Record:'), prefaces, explanations, word counts, or any extra lines.\n"
+        f"- No bullet points, no markdown, no quotes.\n\n"
+        f"Content requirements:\n"
         f"- English, realistic high school tone.\n"
-        f"- 1–2 coherent paragraphs, no bullet points.\n"
-        f"- Include: what I did, what I learned, challenges, impact, next steps.\n"
+        f"- 1–2 coherent paragraphs.\n"
         f"- 120–180 words (must be >= 100 words).\n"
-        f"- Avoid generic clichés. Be specific."
+        f"- The first 80% of the text must be concrete and specific: include at least 3–5 details "
+        f"(what exactly I did, what material/topic I covered, what example I used, what question I handled, what I changed/improved).\n"
+        f"- If this is a history-related activity (e.g., speech/lecture/presentation), include at least TWO specific pieces of history knowledge "
+        f"(e.g., a named event/person, a date/time range, a cause-effect claim, a key term, a historiographical point) that I learned or used.\n"
+        f"- Only in the LAST 1–2 sentences, allow brief general reflection (impact/next steps). Avoid generic clichés elsewhere."
     )
 
+
     messages = [
-        {"role": "system", "content": "You write realistic CAS records for IB students. Be specific, avoid clichés."},
-        {"role": "user", "content": user_content},
+    {"role": "system", "content": "You write IB CAS Activity Records. Output ONLY the final prose (no headings/labels/prefaces). Prioritize concrete, evidence-based details; generic clichés only allowed in the last 1–2 sentences."},
+    {"role": "user", "content": user_content},
     ]
+
 
     last_text = ""
     for _ in range(3):
@@ -169,19 +178,24 @@ def generate_reflection_summary_deepseek(
     model: str = "deepseek-chat",
 ) -> str:
     user_content = (
-        f"Write a concise English summary for an IB CAS reflection.\n"
-        f"Club: {club_name}\n"
-        f"Title: {title}\n\n"
-        f"Hard requirements:\n"
-        f"- Exactly ONE sentence.\n"
-        f"- About 20 words (target 18–22 words).\n"
-        f"- No bullet points. No quotes."
+    f"Write a concise English summary for an IB CAS reflection.\n"
+    f"Club: {club_name}\n"
+    f"Title: {title}\n\n"
+    f"Hard output rules (MUST follow):\n"
+    f"- Output ONLY ONE sentence and NOTHING ELSE.\n"
+    f"- Do NOT add 'Summary:' or any label, no quotes, no extra whitespace lines.\n"
+    f"- No bullet points, no markdown.\n\n"
+    f"Length/style requirements:\n"
+    f"- About 20 words (target 18–22 words).\n"
+    f"- Must end with punctuation."
     )
 
+
     messages = [
-        {"role": "system", "content": "You write concise, natural academic summaries."},
-        {"role": "user", "content": user_content},
-    ]
+    {"role": "system", "content": "Return exactly one natural English sentence only. No labels, no preface, no extra text."},
+    {"role": "user", "content": user_content},
+]
+
 
     last = ""
     for _ in range(4):
@@ -215,20 +229,30 @@ def generate_reflection_content_deepseek(
     model: str = "deepseek-chat",
 ) -> str:
     user_content = (
-        f"Write an IB CAS Activity Reflection in English.\n"
-        f"Club: {club_name}\n"
-        f"Title: {title}\n\n"
-        f"Hard requirements:\n"
-        f"- At least 550 words (target 600–750).\n"
-        f"- 4–7 paragraphs, no bullet points.\n"
-        f"- Include: context, what I did, what I learned, challenges, evidence/examples, impact, next steps.\n"
-        f"- Avoid generic phrases; use concrete details appropriate for a high school club."
+    f"Write an IB CAS Activity Reflection in English.\n"
+    f"Club: {club_name}\n"
+    f"Title: {title}\n\n"
+    f"Hard output rules (MUST follow):\n"
+    f"- Output ONLY the reflection body text.\n"
+    f"- Do NOT add a title, labels (e.g., 'Reflection:'), section headers, prefaces, explanations, or word counts.\n"
+    f"- No bullet points, no markdown, no quotes.\n\n"
+    f"Structure/length:\n"
+    f"- At least 550 words (target 600–750).\n"
+    f"- 4–7 paragraphs.\n\n"
+    f"Content requirements (anti-generic):\n"
+    f"- The first 70–85% must be specific and evidence-based: include at least 6–10 concrete details "
+    f"(exact tasks, decisions, what I said/did, what feedback I received, what I changed, specific examples).\n"
+    f"- If this is history-related (speech/lecture/presentation), include at least TWO concrete history takeaways "
+    f"(named event/person, date/time range, causation argument, key term, or historiographical insight) and explain how they shaped my thinking.\n"
+    f"- Only in the FINAL paragraph, allow brief general statements about growth/impact/next steps; avoid generic phrases elsewhere."
     )
 
+
     messages = [
-        {"role": "system", "content": "You write long-form CAS reflections for IB students with specific details."},
-        {"role": "user", "content": user_content},
+    {"role": "system", "content": "You write long-form IB CAS reflections. Output ONLY the final body text (no headings/labels/prefaces). Front-load concrete details and evidence; generic wrap-up only allowed in the last paragraph."},
+    {"role": "user", "content": user_content},
     ]
+
 
     last = ""
     for _ in range(3):
@@ -380,7 +404,7 @@ class V42App(tk.Tk):
 
     def __init__(self):
         super().__init__()
-        self.title("WFLA CAS Autofill – V4.2 (Records + Reflection + DeepSeek)")
+        self.title("WFLA CAS Autofill – V4.2.1 (Records + Reflection + DeepSeek)")
         self.geometry("1080x700")
         self.minsize(980, 640)
 
@@ -490,11 +514,11 @@ class V42App(tk.Tk):
         lf_rec.pack(fill="x")
 
         self.var_rec_club = tk.StringVar()
-        self.var_rec_date = tk.StringVar(value="2025/11/19")
-        self.var_rec_theme = tk.StringVar(value="A Lecture about the Great Depression")
-        self.var_rec_c = tk.StringVar(value="2")
-        self.var_rec_a = tk.StringVar(value="0")
-        self.var_rec_s = tk.StringVar(value="2")
+        self.var_rec_date = tk.StringVar(value="")
+        self.var_rec_theme = tk.StringVar(value="")
+        self.var_rec_c = tk.StringVar(value="")
+        self.var_rec_a = tk.StringVar(value="")
+        self.var_rec_s = tk.StringVar(value="")
 
         self.combo_rec_club = self._row(
             lf_rec, 0, "Club",
@@ -527,7 +551,7 @@ class V42App(tk.Tk):
         lf_ref.pack(fill="x")
 
         self.var_ref_club = tk.StringVar()
-        self.var_ref_title = tk.StringVar(value="Reflection on the Great Depression Lecture")
+        self.var_ref_title = tk.StringVar(value="")
 
         self.combo_ref_club = self._row(
             lf_ref, 0, "Club",
@@ -607,7 +631,7 @@ class V42App(tk.Tk):
         footer.pack(fill="x", pady=(10, 0))
         self.btn_stop = ttk.Button(footer, text="Close browser (manual)", command=self.on_hint_stop)
         self.btn_stop.pack(side="left")
-        ttk.Label(footer, text="V4.2 – Records + Reflection (DeepSeek)").pack(side="left", padx=(12, 0))
+        ttk.Label(footer, text="V4.2.1 – Records + Reflection (DeepSeek)").pack(side="left", padx=(12, 0))
 
     # ---------- logging / previews ----------
 
