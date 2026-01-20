@@ -3,6 +3,8 @@ import queue
 import re
 import time
 import html
+import calendar
+from datetime import date as dt_date
 import requests
 import tkinter as tk
 from tkinter import ttk, messagebox
@@ -25,6 +27,10 @@ def parse_date_ymd(s: str):
     y, mo, d = map(int, m.groups())
     if not (1 <= mo <= 12 and 1 <= d <= 31):
         raise ValueError("Invalid month/day.")
+    try:
+        dt_date(y, mo, d)
+    except ValueError as exc:
+        raise ValueError("Invalid date (check month/day/leap year).") from exc
     return y, mo, d
 
 
@@ -390,6 +396,139 @@ def click_learning_outcomes(add_ctx, selected: list[str]):
 # GUI App
 # -----------------------------
 
+class DatePicker(tk.Toplevel):
+    DAY_LABELS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+    def __init__(self, master, initial_date, on_select):
+        super().__init__(master)
+        self.title("Select date")
+        self.resizable(False, False)
+        self.on_select = on_select
+        self.cal = calendar.Calendar(firstweekday=calendar.MONDAY)
+        self.today = dt_date.today()
+
+        self.year, self.month, _day = initial_date
+
+        self._build_ui()
+        self._render()
+
+        self.transient(master)
+        self.grab_set()
+        self.focus_set()
+        self.protocol("WM_DELETE_WINDOW", self.destroy)
+
+    def _build_ui(self):
+        self.style = ttk.Style(self)
+        self.style.configure("CalDim.TButton", foreground="gray50")
+        self.style.configure("CalToday.TButton", background="#b7e1b5")
+        self.style.map("CalToday.TButton", background=[("active", "#a6d49f")])
+        self.style.configure("CalDimToday.TButton", foreground="gray50", background="#b7e1b5")
+        self.style.map("CalDimToday.TButton", background=[("active", "#a6d49f")])
+
+        nav = ttk.Frame(self, padding=(8, 8, 8, 0))
+        nav.pack(fill="x")
+
+        ttk.Button(nav, text="<<", width=3, command=self._prev_year).pack(side="left")
+        ttk.Button(nav, text="<", width=3, command=self._prev_month).pack(side="left", padx=(2, 6))
+        self.lbl_month = ttk.Label(nav, text="", width=16, anchor="center")
+        self.lbl_month.pack(side="left", expand=True)
+        ttk.Button(nav, text=">", width=3, command=self._next_month).pack(side="left", padx=(6, 2))
+        ttk.Button(nav, text=">>", width=3, command=self._next_year).pack(side="left")
+        ttk.Button(nav, text="Back to today", command=self._back_to_today).pack(side="left", padx=(8, 0))
+
+        self.calendar_frame = ttk.Frame(self, padding=(8, 4, 8, 8))
+        self.calendar_frame.pack(fill="both", expand=True)
+        for c in range(7):
+            self.calendar_frame.columnconfigure(c, uniform="cal", weight=1, minsize=34)
+        for i, name in enumerate(self.DAY_LABELS):
+            ttk.Label(self.calendar_frame, text=name, anchor="center").grid(
+                row=0, column=i, padx=2, pady=2, sticky="nsew"
+            )
+        self._day_widgets = []
+
+    def _render(self):
+        self.lbl_month.configure(text=f"{calendar.month_name[self.month]} {self.year}")
+        for child in self._day_widgets:
+            child.destroy()
+        self._day_widgets = []
+
+        first_weekday, days_in_month = calendar.monthrange(self.year, self.month)
+        prev_year, prev_month = (self.year - 1, 12) if self.month == 1 else (self.year, self.month - 1)
+        next_year, next_month = (self.year + 1, 1) if self.month == 12 else (self.year, self.month + 1)
+        days_in_prev = calendar.monthrange(prev_year, prev_month)[1]
+
+        for r in range(6):
+            for c in range(7):
+                cell_index = r * 7 + c
+                day_num = cell_index - first_weekday + 1
+
+                if day_num < 1:
+                    disp_day = days_in_prev + day_num
+                    disp_year, disp_month = prev_year, prev_month
+                    style = "CalDim.TButton"
+                elif day_num > days_in_month:
+                    disp_day = day_num - days_in_month
+                    disp_year, disp_month = next_year, next_month
+                    style = "CalDim.TButton"
+                else:
+                    disp_day = day_num
+                    disp_year, disp_month = self.year, self.month
+                    style = "TButton"
+
+                is_today = (
+                    disp_year == self.today.year
+                    and disp_month == self.today.month
+                    and disp_day == self.today.day
+                )
+                if is_today and style == "CalDim.TButton":
+                    style = "CalDimToday.TButton"
+                elif is_today:
+                    style = "CalToday.TButton"
+
+                btn = ttk.Button(
+                    self.calendar_frame,
+                    text=str(disp_day),
+                    style=style,
+                    command=lambda y=disp_year, m=disp_month, d=disp_day: self._select_date(y, m, d),
+                )
+                btn.grid(row=r + 1, column=c, padx=2, pady=2, sticky="nsew")
+                self._day_widgets.append(btn)
+            self.calendar_frame.rowconfigure(r + 1, uniform="calrow", weight=1, minsize=30)
+
+    def _select_date(self, year: int, month: int, day: int):
+        self.on_select(year, month, day)
+        self.destroy()
+
+    def _prev_month(self):
+        if self.month == 1:
+            self.month = 12
+            self.year -= 1
+        else:
+            self.month -= 1
+        self._render()
+
+    def _next_month(self):
+        if self.month == 12:
+            self.month = 1
+            self.year += 1
+        else:
+            self.month += 1
+        self._render()
+
+    def _prev_year(self):
+        self.year -= 1
+        self._render()
+
+    def _next_year(self):
+        self.year += 1
+        self._render()
+
+    def _back_to_today(self):
+        self.year = self.today.year
+        self.month = self.today.month
+        self._render()
+
+
 class V42App(tk.Tk):
     OUTCOMES = [
         "Awareness",
@@ -404,7 +543,7 @@ class V42App(tk.Tk):
 
     def __init__(self):
         super().__init__()
-        self.title("WFLA CAS Autofill – V4.2.1 (Records + Reflection + DeepSeek)")
+        self.title("WFLA CAS Autofill – V4.2.2 (Records + Reflection + DeepSeek)")
         self.geometry("1080x700")
         self.minsize(980, 640)
 
@@ -524,7 +663,16 @@ class V42App(tk.Tk):
             lf_rec, 0, "Club",
             lambda p: ttk.Combobox(p, textvariable=self.var_rec_club, width=31, state="readonly", values=[])
         )
-        self._row(lf_rec, 1, "Date (YYYY/MM/DD)", lambda p: ttk.Entry(p, textvariable=self.var_rec_date, width=34))
+        def build_date_picker(p):
+            f = ttk.Frame(p)
+            self.entry_rec_date = ttk.Entry(f, textvariable=self.var_rec_date, width=24, state="readonly")
+            self.entry_rec_date.pack(side="left", fill="x", expand=True)
+            ttk.Button(f, text="Pick", command=self._open_rec_date_picker).pack(side="left", padx=(6, 0))
+            self.entry_rec_date.bind("<Button-1>", lambda _e: self._open_rec_date_picker())
+            self.entry_rec_date.bind("<Return>", lambda _e: self._open_rec_date_picker())
+            return f
+
+        self._row(lf_rec, 1, "Date (calendar)", build_date_picker)
         self._row(lf_rec, 2, "Activity theme", lambda p: ttk.Entry(p, textvariable=self.var_rec_theme, width=34))
 
         def build_hours_rec(p):
@@ -631,7 +779,7 @@ class V42App(tk.Tk):
         footer.pack(fill="x", pady=(10, 0))
         self.btn_stop = ttk.Button(footer, text="Close browser (manual)", command=self.on_hint_stop)
         self.btn_stop.pack(side="left")
-        ttk.Label(footer, text="V4.2.1 – Records + Reflection (DeepSeek)").pack(side="left", padx=(12, 0))
+        ttk.Label(footer, text="V4.2.2 – Records + Reflection (DeepSeek)").pack(side="left", padx=(12, 0))
 
     # ---------- logging / previews ----------
 
@@ -695,6 +843,8 @@ class V42App(tk.Tk):
 
         if not club:
             raise ValueError("Please fetch and select a club (Records).")
+        if not date:
+            raise ValueError("Please select a date from the calendar.")
         y, mo, d = parse_date_ymd(date)
         if not theme:
             raise ValueError("Activity theme cannot be empty.")
@@ -719,6 +869,22 @@ class V42App(tk.Tk):
         state = "disabled" if running else "normal"
         for b in [self.btn_rec_fetch, self.btn_rec_run, self.btn_ref_fetch, self.btn_ref_run]:
             b.configure(state=state)
+
+    def _open_rec_date_picker(self):
+        raw = self.var_rec_date.get().strip()
+        initial = None
+        if raw:
+            try:
+                initial = parse_date_ymd(raw)
+            except ValueError:
+                initial = None
+        if not initial:
+            today = dt_date.today()
+            initial = (today.year, today.month, today.day)
+        DatePicker(self, initial, self._set_rec_date)
+
+    def _set_rec_date(self, y: int, mo: int, d: int):
+        self.var_rec_date.set(f"{y:04d}/{mo:02d}/{d:02d}")
 
     # ---------- actions ----------
 
