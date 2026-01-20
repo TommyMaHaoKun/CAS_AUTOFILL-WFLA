@@ -1,71 +1,59 @@
-# WFLA CAS Automation – V4.1 (GUI + DeepSeek)
+# WFLA CAS Automation – V4.2 (GUI + DeepSeek)
 
-V4.1 is a desktop GUI application built with **Tkinter** that automates adding **CAS Activity Records** to the WFLA system using **Playwright (Python)**.  
-It integrates **DeepSeek API** to generate an English activity description automatically, so the user does not need to write the content manually.
+V4.2 is a desktop GUI application built with **Tkinter** that automates CAS submissions on the WFLA system using **Playwright (Python)**.  
+Compared to earlier versions, V4.2 supports **two workflows**:
 
-This README describes only **V4.1**.
+1. **Activity Records** (CAS hours record entry)
+2. **Activity Reflection** (reflection entry with Learning Outcomes)
 
----
-
-## Key Features (V4.1)
-
-- **GUI application (Tkinter + ttk)**
-  - Clean form-style interface
-  - No terminal-based data entry required
-- **Automated login and navigation**
-  - Logs into the WFLA system
-  - Navigates to **Club Info → Activity Records**
-- **Full “Add Record” automation**
-  - Opens Add Record (LayUI iframe popup)
-  - Fills all required fields
-  - Clicks **Save**
-- **Club selection from real system list**
-  - “Fetch clubs” button retrieves available club options from the website
-  - User selects a club from a dropdown list in the app
-- **LayUI calendar automation**
-  - User enters a target date (`YYYY/MM/DD`)
-  - Script automatically navigates LayUI calendar by year/month and selects the day
-- **DeepSeek-integrated content generation**
-  - Generates a realistic English CAS activity description
-  - Includes: what I did, what I learned, challenges, impact, next steps
-  - Description preview shown in the GUI before submission
-- **C/A/S hours supported**
-  - Separate input fields for Creativity / Activity / Service hours
+V4.2 integrates **DeepSeek API** to generate English CAS content automatically.
 
 ---
 
-## What the App Does (Workflow)
+## Key Features
 
-1. User enters credentials, DeepSeek API key, activity details (date/theme/hours)
-2. User clicks **Fetch clubs**
-   - App opens the website, logs in, opens Add Record, reads club dropdown, then closes the browser
-3. User selects a club from the dropdown
-4. User clicks **Run autofill**
-   - App logs in again
-   - Navigates to Activity Records → Add
-   - Selects the club
-   - Calls DeepSeek API to generate a description
-   - Shows the generated description in the preview area
-   - Fills date/theme/hours/description
-   - Clicks **Save**
-5. Logs are printed in the GUI log panel
+### General
+- Clean **GUI (Tkinter + ttk)** for non-technical users
+- Automated login to the WFLA system
+- Handles LayUI components and iframe-based popups
+- DeepSeek API integration for auto-generated English content
+- One submission per run (no batch mode)
 
-Each run submits **one CAS activity record**.
+### Activity Records
+- Navigate: **Club Info → Activity Records → Add**
+- Fetch club list from the real dropdown on the site
+- User selects:
+  - Club
+  - Event date (`YYYY/MM/DD`)
+  - Activity theme
+  - C/A/S hours
+- DeepSeek generates an English description (≥100 words)
+- Script fills fields and clicks **Save**
+
+### Activity Reflection
+- Navigate: **Club Info → Activity Reflection → Add**
+- Fetch club list from the real dropdown on the site
+- User inputs:
+  - Club
+  - Title
+  - Learning Outcomes (multi-select)
+- DeepSeek generates:
+  - **Content Summary** (short abstract, ~20 words)
+  - **Reflection Content** (English reflection, ≥550 words)
+- Script fills fields, ticks selected Learning Outcomes, and clicks **Save**
 
 ---
 
 ## Requirements
 
 - Python 3.9+
-- Windows/macOS/Linux with a GUI environment
-- Chromium-based browser (Playwright-managed)
-- Internet access (for DeepSeek API)
+- A desktop environment (Windows/macOS/Linux with GUI)
+- Internet access (DeepSeek API)
+- Playwright-managed Chromium browser
 
 ---
 
-## Dependencies
-
-Install required packages:
+## Installation
 
 ```bash
 pip install playwright requests
