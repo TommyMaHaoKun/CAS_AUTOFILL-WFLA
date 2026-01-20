@@ -1,60 +1,89 @@
-# WFLA CAS Automation – V4.2 (GUI + DeepSeek)
+# WFLA CAS Autofill — V4.2.1
 
-V4.2 is a desktop GUI application built with **Tkinter** that automates CAS submissions on the WFLA system using **Playwright (Python)**.  
-Compared to earlier versions, V4.2 supports **two workflows**:
-
-1. **Activity Records** (CAS hours record entry)
-2. **Activity Reflection** (reflection entry with Learning Outcomes)
-
-V4.2 integrates **DeepSeek API** to generate English CAS content automatically.
+An automated desktop application for completing **IB CAS Activity Records and Activity Reflections** on the WFLA CAS system.  
+Version **4.2.1** focuses on improving **AI content quality and strict output control** when using the DeepSeek API.
 
 ---
 
-## Key Features
+## Features
 
-### General
-- Clean **GUI (Tkinter + ttk)** for non-technical users
-- Automated login to the WFLA system
-- Handles LayUI components and iframe-based popups
-- DeepSeek API integration for auto-generated English content
-- One submission per run (no batch mode)
+### Core Functions
+- Automated login to the WFLA CAS system
+- Automated form filling using browser automation
+- Clean desktop GUI (Tkinter-based)
+- Supports **two independent workflows**:
+  - **Activity Records**
+  - **Activity Reflections**
 
-### Activity Records
-- Navigate: **Club Info → Activity Records → Add**
-- Fetch club list from the real dropdown on the site
-- User selects:
-  - Club
-  - Event date (`YYYY/MM/DD`)
-  - Activity theme
-  - C/A/S hours
-- DeepSeek generates an English description (≥100 words)
-- Script fills fields and clicks **Save**
+---
 
-### Activity Reflection
-- Navigate: **Club Info → Activity Reflection → Add**
-- Fetch club list from the real dropdown on the site
-- User inputs:
-  - Club
-  - Title
-  - Learning Outcomes (multi-select)
-- DeepSeek generates:
-  - **Content Summary** (short abstract, ~20 words)
-  - **Reflection Content** (English reflection, ≥550 words)
-- Script fills fields, ticks selected Learning Outcomes, and clicks **Save**
+## Activity Records Module
+
+- Select club from live data fetched after login
+- Select event date
+- Input activity theme
+- Input CAS hours (C / A / S)
+- Use **DeepSeek AI** to generate:
+  - A detailed, realistic Activity Record
+  - Content is **concrete, specific, and evidence-based**
+- Automatically submit the record
+
+---
+
+## Activity Reflection Module
+
+- Navigate automatically to:
+  - `Club Info → Activity Reflection → Add`
+- Select club
+- Input reflection title
+- Use **DeepSeek AI** to generate:
+  - **Content Summary** (≈20 words, exactly one sentence)
+  - **Reflection Content** (≥550 words, multi-paragraph)
+- User-selectable **Learning Outcomes**:
+  - Awareness  
+  - Challenge  
+  - Initiative  
+  - Collaboration  
+  - Commitment  
+  - Global Value  
+  - Ethics  
+  - New Skills
+- Automatically checks the corresponding Learning Outcome boxes on the webpage
+- Automatically saves the reflection
+
+---
+
+## What’s New in V4.2.1
+
+### DeepSeek Prompt Optimization
+- Strictly forbids AI from generating:
+  - Titles
+  - Labels
+  - Explanations
+  - Word counts
+  - Markdown or bullet points
+- AI now outputs **only the final text**, ready for direct form insertion
+
+### Anti-Generic Writing Enforcement
+- AI is explicitly instructed to:
+  - Focus on **specific actions, decisions, and details**
+  - Include **concrete academic content**
+- For history-related activities, AI must include:
+  - Named historical events, figures, dates, or concepts
+- Generic reflections are **only allowed at the very end** of the text
+
+### Improved Content Reliability
+- Reduces the need for manual cleanup
+- Ensures generated content meets IB CAS standards more consistently
 
 ---
 
 ## Requirements
 
-- Python 3.9+
-- A desktop environment (Windows/macOS/Linux with GUI)
-- Internet access (DeepSeek API)
-- Playwright-managed Chromium browser
+### Python
+- Python 3.8 or higher
 
----
-
-## Installation
-
+### Required Libraries
 ```bash
-pip install playwright requests
+pip install playwright requests tkinter
 playwright install
