@@ -85,5 +85,5 @@ Version **4.2.1** focuses on improving **AI content quality and strict output co
 
 ### Required Libraries
 ```bash
-pip install playwright requests tkinter
+pip install playwright requests
 playwright install
