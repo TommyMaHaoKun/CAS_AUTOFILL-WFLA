@@ -85,4 +85,4 @@ In the **Account** section, enter your school system credentials and your DeepSe
 
 ## ⚖️ License
 
-This project is for educational and administrative assistance purposes only.
+This project is licensed under [MITNC-1.0](LICENSE).
