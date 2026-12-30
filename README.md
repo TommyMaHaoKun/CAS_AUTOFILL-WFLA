@@ -85,4 +85,4 @@ In the **Account** section, enter your school system credentials and your DeepSe
 
 ## ⚖️ License
 
-This project is licensed under [MIT-X-1.3](LICENSE).
+This project is licensed under [MIT-X-1.4](LICENSE).
